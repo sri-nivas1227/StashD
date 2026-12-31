@@ -123,8 +123,9 @@ class Link:
     def get_by_user_id(user_id):
         """Get all links for a specific user"""
         try:
-            links_data = links_collection.find({"user_id": user_id})
-            return [Link(**link_data) for link_data in links_data]
+            links = [Link(**link_data) for link_data in links_collection.find({"user_id": user_id})]
+            links.sort(key=lambda link: link.updated_at or link.created_at or datetime.min, reverse=True)
+            return links
         except PyMongoError as e:
             raise Exception(f"Failed to get links by user_id: {str(e)}")
     
@@ -132,8 +133,10 @@ class Link:
     def get_by_category(category_id):
         """Get all links for a specific category"""
         try:
-            links_data = links_collection.find({"category_id": category_id})
-            return [Link(**link_data) for link_data in links_data]
+            links = [Link(**link_data) for link_data in links_collection.find({"category_id": category_id})]
+            # Newest first, by last edit (falls back to creation date)
+            links.sort(key=lambda link: link.updated_at or link.created_at or datetime.min, reverse=True)
+            return links
         except PyMongoError as e:
             raise Exception(f"Failed to get links by category: {str(e)}")
     @staticmethod
