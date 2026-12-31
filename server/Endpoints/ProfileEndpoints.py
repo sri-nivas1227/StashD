@@ -1,3 +1,4 @@
+from datetime import datetime
 from flask import Blueprint, request, jsonify, make_response
 from helpers.utilities import (
     validate_and_get_token_payload
@@ -82,6 +83,11 @@ def get_public_profile(username: str):
         return make_response({"success": False, "message": "User not found"}, 404)
 
     all_public_categories = Category.get_all_public_by_user_id(str(user._id))
+    # Newest first, by last edit (falls back to creation date)
+    all_public_categories.sort(
+        key=lambda cat: cat.updated_at or cat.created_at or datetime.min,
+        reverse=True,
+    )
     public_collections = [
         {"name": cat.name, "slug": cat.category_slug}
         for cat in all_public_categories

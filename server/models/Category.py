@@ -95,7 +95,12 @@ class Category:
     @staticmethod
     def get_categories_by_user_id(user_id):
         try:
-            categories = CategoriesCollection.find({"user_id": user_id})
+            categories = list(CategoriesCollection.find({"user_id": user_id}))
+            # Newest first, by last edit (falls back to creation date)
+            categories.sort(
+                key=lambda cat: cat.get("updated_at") or cat.get("created_at") or datetime.min,
+                reverse=True,
+            )
             return [{"id": str(cat["_id"]), "name": cat["name"], "is_public": cat["is_public"]} for cat in categories]
         except PyMongoError as e:
             raise Exception(f"Error fetching category names by user ID: {str(e)}")
